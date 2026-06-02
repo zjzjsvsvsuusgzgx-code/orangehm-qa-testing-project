@@ -3,18 +3,22 @@
 # Login TestScenarios
 
 ## System user login
-
-- Verify login with valid credentials
-- Verify login with invalid credentials is rejected
+|SC ID| Scenarios |
+|---|---|
+|SC_LOGIN_001|Verify login with valid credentials|
+|SC_LOGIN_002|Verify login with invalid credentials is rejected|
 
 
 ## Access control
-- Verify enabled system user can log in
-- Verify disabled system user cannot log in
-- Verify deleted system user cannnot log in
-- Verify non-existing system user cannot log in
+|SC ID| Scenarios |
+|---|---|
+|SC_LOGIN_003|Verify enabled system user can log in|
+|SC_LOGIN_004|Verify disabled system user cannot log in|
+|SC_LOGIN_005|Verify deleted system user cannnot log in|
+|SC_LOGIN_006|Verify non-existing system user cannot log in|
 
 
 ## Forgot you password
-
-- Verify forget password behavior when the notification is not enabled
+|SC ID| Scenarios |
+|---|---|
+|SC_LOGIN_007| Verify forget password behavior when the notification is not enabled|
