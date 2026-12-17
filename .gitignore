@@ -6,3 +6,12 @@ node_modules/
 /blob-report/
 /playwright/.cache/
 /playwright/.auth/
+/pages/pim.zip
+/tests/pim_test.zip
+/screenshots/
+~$*
+
+/.env
+/LOG
+*.log
+/run-result.txt
