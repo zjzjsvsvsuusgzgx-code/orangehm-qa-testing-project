@@ -74,4 +74,7 @@ jobs:
       # Run the existing spec from the repository root using playwright.config.js.
       # Use the Chromium project name from your config and run its tests one at a time.
       - name: Run adminAdd.spec.js
+        env:
+          QA_ADMIN_USERNAME: ${{ env.ADMIN_USERNAME }}
+          QA_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
         run: npx playwright test tests/ui/adminAdd.spec.js --project=ui-chromium --workers=1 --reporter=list
