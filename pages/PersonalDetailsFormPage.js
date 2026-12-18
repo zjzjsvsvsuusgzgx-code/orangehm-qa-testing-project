@@ -1,7 +1,4 @@
 import {expect} from "@playwright/test";
-import {logger} from "../workflow/logger"
-import path from "path";
-
 export class PersonalDetailsFormPage {
      /** @param {import('@playwright/test').Page} page */
     constructor(page){

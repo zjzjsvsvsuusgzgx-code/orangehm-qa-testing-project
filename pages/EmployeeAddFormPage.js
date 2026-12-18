@@ -1,5 +1,4 @@
 import {expect, test} from "@playwright/test";
-import { logger } from "../workflow/logger";
 
 export class PIMAddEmployeeFormPage{
 
