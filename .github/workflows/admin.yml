@@ -1,0 +1,77 @@
+# Actions 页面显示的工作流名称。
+name: OrangeHRM adminAdd
+# 在 GitHub 的 Actions 页面点击 Run workflow 手动启动。
+on: workflow_dispatch
+
+# 给工作流令牌读取仓库内容的权限，供 checkout 使用。
+permissions:
+  contents: read
+
+jobs:
+  # 整个任务在同一台 Ubuntu 机器上执行，最多运行 15 分钟。
+  admin-add:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # 本次临时环境的登录信息。变量名要与项目中 process.env 读取的名称对应。
+    env:
+      BASE_URL: http://localhost:8080
+      ADMIN_USERNAME: Admin
+      ADMIN_PASSWORD: CiAdmin123!
+
+    # GitHub 在执行 steps 前启动两个服务容器，并把它们接入同一网络。
+    services:
+      # 容器之间用服务名 mysql 作为数据库主机名。
+      mysql:
+        image: mysql:5.7
+        env:
+          # 随机生成 root 密码。下面三项创建空数据库和本次运行专用的数据库账号。
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: orangehrm
+          MYSQL_USER: orangehrm
+          MYSQL_PASSWORD: CiDatabase123!
+        # 用应用账号每 5 秒执行一次 SELECT 1，连续失败 24 次则判为不健康。
+        options: >-
+          --health-cmd="mysql -h127.0.0.1 -uorangehrm -pCiDatabase123! orangehrm -e 'SELECT 1'"
+          --health-interval=5s --health-retries=24
+      orangehrm:
+        image: orangehrm/orangehrm:5.9.1
+        # 左边是 Runner 端口，右边是容器端口。浏览器访问 localhost:8080。
+        ports:
+          - 8080:80
+
+    steps:
+      # 取出仓库代码，后面的 npm ci 会读取项目的依赖清单和锁文件。
+      - uses: actions/checkout@v6
+      # 在 Runner 上选择 Node.js 24。
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      # 在空库中建表，并创建供登录 setup 使用的初始管理员。
+      - name: 初始化 OrangeHRM
+        # 竖线保留换行，下面缩进的多行命令由 Bash 执行。
+        run: |
+          # printf 把每个参数写成一行，通过管道按顺序回答安装向导。
+          # 第 1 行依次为接受许可、主机、端口、库名、数据库用户名、密码、关闭数据加密。
+          # 第 2 行依次为公司名、国家、语言、时区组、时区。
+          # 第 3 行依次为名、姓、邮箱、空电话、登录名、密码、确认密码、跳过注册、开始安装。
+          # docker exec -i 将答案传入容器，使用 www-data 用户运行安装程序，限时 180 秒。
+          # 行尾的反斜杠用于续行，后面不能再加空格或注释。
+          printf '%s\n' \
+            yes mysql 3306 orangehrm orangehrm 'CiDatabase123!' no \
+            'CI Test Company' australia en_US Australia Australia/Sydney \
+            CI Admin ci-admin@example.com '' "$ADMIN_USERNAME" "$ADMIN_PASSWORD" "$ADMIN_PASSWORD" no yes |
+            timeout 180s docker exec -i -u www-data -w /var/www/html \
+              "${{ job.services.orangehrm.id }}" php installer/console install:on-existing-database
+
+      - name: 安装项目依赖和 Chromium
+        run: |
+          # 根据 package-lock.json 安装项目依赖。
+          npm ci
+          # 安装 Chromium 和它在 Linux 上需要的系统依赖。
+          npx playwright install --with-deps chromium
+
+      # 从仓库根目录运行，自动读取 playwright.config.js 和所选项目的依赖。
+      # 将 chromium 换成你配置中使用 Chromium 的项目名。一个 worker 顺序执行文件内的用例。
+      - name: 运行已有的 adminAdd.spec.js
+        run: npx playwright test tests/ui/adminAdd.spec.js --project=chromium --workers=1 --reporter=list
