@@ -1,5 +1,4 @@
 import {expect} from "@playwright/test";
-import {logger} from "../workflow/logger";
 
 export class ADMINUserAddFormPage {
  /** @param {import('@playwright/test').Page} page */
