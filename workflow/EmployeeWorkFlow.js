@@ -1,5 +1,3 @@
-import {expect} from "@playwright/test";
-import { logger } from "./logger";
 import {PersonalDetailsFormPage} from "../pages/PersonalDetailsFormPage";
 import { JobFormPage } from "../pages/JobFormPage";
 import {PIMHomeFormPage} from "../pages/EmployeeHomeFormPage";

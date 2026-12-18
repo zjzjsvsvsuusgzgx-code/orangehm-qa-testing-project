@@ -1,8 +1,5 @@
 import {expect,test} from "@playwright/test";
-import { logger } from "./logger";
 import { JobFormPage } from "../pages/JobFormPage";
-import { flushCompileCache } from "node:module";
-import { isAbsolute } from "node:path";
 
 export const JobValidationMessages = {REAUIRED:"Required", INVALID:"Invalid",  UPDATED:"Successfully Updated", EMPLOYEEID_EXISTED:"Employee Id already exists"};
 

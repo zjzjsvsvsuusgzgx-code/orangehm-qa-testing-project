@@ -1,4 +1,3 @@
-import {expect} from "@playwright/test";
 import { PIMAddEmployeeFormPage } from "../pages/EmployeeAddFormPage";
 
 export const ValidationMessages = {REAUIRED:"Required", INVALID:"Invalid",  SAVED:"Successfully Saved", EMPLOYEEID_EXISTED:"Employee Id already exists", USERNAME_EXISTED:"Username already exists"};
@@ -21,7 +20,7 @@ export class EmployeeAddWorkFlow{
 
 
     async createEmployee(employee){
-       
+
          await this.setEmployeeFullName(employee.firstname, employee.middlename, employee.lastname);
          await this.setEmployeeId(employee.id);
          if(employee.enablelogin){
