@@ -85,4 +85,4 @@ jobs:
           QA_ADMIN_USERNAME: ${{ env.ADMIN_USERNAME }}
           QA_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
 
-        run: npx playwright test --workers=1 --firbid-only --reporter=list
+        run: npx playwright test --workers=1 --forbid-only --reporter=list
