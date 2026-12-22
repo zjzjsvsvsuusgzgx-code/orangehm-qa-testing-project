@@ -72,6 +72,15 @@ jobs:
             timeout 180s docker exec -i -u www-data -w /var/www/html \
               "${{ job.services.orangehrm.id }}" php installer/console install:on-existing-database
 
+      # Import Admin reference data into MySQL
+      - name: Seed Admin configuration
+        run: |
+          docker exec -i \
+            -e MYSQL_PWD="$DB_PASSWORD" \
+            "${{ job.services.mysql.id }}" \
+            mysql --default-character-set=utf8mb4 \
+            -u"$DB_USER" "$DB_NAME" < test_data/seed.sql
+
       - name: Install dependencies and Playwright browsers
         run: |
           # Install the dependencies pinned in package-lock.json.
