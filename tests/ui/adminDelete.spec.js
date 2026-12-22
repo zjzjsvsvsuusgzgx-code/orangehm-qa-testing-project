@@ -7,7 +7,6 @@ import { getUserInfo } from "../db/employeeDb.js";
 import { EmployeeApiClient} from "../../api/EmployeeApiClient.js"
 import "dotenv/config";
 
-test.setTimeout(100000);
 const username = process.env.QA_ADMIN_USERNAME;
 const password = process.env.QA_ADMIN_PASSWORD;
 

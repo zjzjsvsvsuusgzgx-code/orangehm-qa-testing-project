@@ -251,15 +251,16 @@ export class PIMHomeFormPage {
       async expectEmployeeRecordExistByEmployeeId(id){
        if (id?.trim()){
             const row = this.page.locator(".oxd-table-card").locator(".oxd-table-row").filter({hasText:id});
-            const counts = await row.count();
-            expect(counts).toBe(1);
+            await expect(row).toHaveCount(1);
+            await expect(row).toBeVisible();
         }
      }
       async expectEmployeeRecordExistByUserName(userename){
        if (id?.trim()){
             const row = this.page.locator(".oxd-table-card").locator(".oxd-table-row").filter({hasText:id});
-            const counts = await row.count();
-            expect(counts).toBe(1);
+            //const counts = await row.count();
+            await expect(row).toHaveCount(1);
+            await expect(row).toBeVisible();
         }
      }
 
@@ -268,27 +269,17 @@ export class PIMHomeFormPage {
             const fullname = employeename.split(" ");//three elements
             console.log("fullname:", fullname);
             const row = this.page.locator(".oxd-table-card").locator(".oxd-table-row").filter({hasText:fullname[0]}).filter({hasText:fullname[1]});
-            const counts = await row.count();
-            expect(counts).toBeGreaterThan(0);
+            //const counts = await row.count();
+            await expect(row).not.toHaveCount(0);
         }
     }
 
     async expectEmployeeRecordNoExistByEmployeeId(id){
         if (id?.trim()){
             const row = this.page.locator(".oxd-table-card").locator(".oxd-table-row").filter({hasText:id});
-            const counts = await row.count();
-            expect(counts).toBe(0);
+            await expect(row).toHaveCount(0);
         }
     }
-
-     async expectEmployeeRecordNoExistByEmployeeId(id){
-        if (id?.trim()){
-            const row = this.page.locator(".oxd-table-card").locator(".oxd-table-row").filter({hasText:id});
-            const counts = await row.count();
-            expect(counts).toBe(0);
-        }
-    }
-
 
 
 

@@ -3,7 +3,7 @@ import { IndexFormPage } from "../../pages/IndexFormPage";
 import { fixture as test, expect} from "../fixtures/fixture_new.js";
 import { EmployeeApiClient} from "../../api/EmployeeApiClient.js"
 import { getEmployeeNumber, getEmployeePersonalDetails, get_hs_hr_employee } from "../db/employeeDb.js";
-test.setTimeout(100000);
+
 test("delete_selected_employee_records", async({page,adminRequest,temporaryEmployee})=>{
 test.setTimeout(120_000);
         let employee;

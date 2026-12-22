@@ -1,7 +1,7 @@
 import { EmployeeWorkFlow, ValidationMessages} from "../../workflow/EmployeeWorkFlow";
 import { IndexFormPage } from "../../pages/IndexFormPage";
 import { fixture as test, expect, cleanup} from "../fixtures/fixture_new.js";
-test.setTimeout(100000);
+
 test("search_by_id", async({page, temporaryEmployee})=>{
 
     const employee = await temporaryEmployee();
@@ -14,6 +14,7 @@ test("search_by_id", async({page, temporaryEmployee})=>{
 
     await employeeworkflow.setEmployeeId(employeeInfo.employeeId);
     await employeeworkflow.doSearch();
+     await employeeworkflow.waitPageLoaded();
     await employeeworkflow.verifySearchResultByEmployeeId(employeeInfo.employeeId);
 
 })
@@ -49,7 +50,6 @@ test("search_by_partial_name", async({page, temporaryEmployee})=>{
 
 
 test("search_by_fullname", async({page, temporaryEmployee})=>{
-
    const employee = await temporaryEmployee();
    const employeeInfo = employee.employeeInfo;
      //goto html page directly
@@ -67,6 +67,7 @@ test("search_by_fullname", async({page, temporaryEmployee})=>{
     }
 
     await employeeworkflow.doSearch();
+     await employeeworkflow.waitPageLoaded();
     await employeeworkflow.verifySearchResultByEmployeeName(fullName);
 })
 
@@ -84,6 +85,7 @@ test("search_no_results_by_employeeId", async({page})=>{
 
     await employeeworkflow.setEmployeeId(id);
     await employeeworkflow.doSearch();
+     await employeeworkflow.waitPageLoaded();
     await employeeworkflow.verifyNoSearchResultByEmployeeId(id,ValidationMessages.NO_FOUND);
 
 })

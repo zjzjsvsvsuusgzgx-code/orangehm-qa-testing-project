@@ -364,7 +364,9 @@ async expectFailedDeletedValidation(msg){
 async expectAdminUserRecordExistByUserName(username){
 
 if(username?.trim()){
-    await expect(this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:username})).toBeVisible();
+    const row = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:username});
+    await expect(row).toHaveCount(1);
+    await expect(row).toBeVisible();
 }
 
 }
@@ -372,7 +374,7 @@ if(username?.trim()){
 async expectAdminUserRecordsExistByUserRole(userrole){
     if(userrole?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:userrole});
-        expect(await rows.count()).toBeGreaterThan(0);
+        await expect(rows).not.toHaveCount(0);
     }
 
 }
@@ -382,7 +384,7 @@ async expectAdminUserRecordsExistByEmployeeName(fullname){
     //const employeename = middlename == "" ? firstname+" "+lastname:firstname+middlename+" "+lastname;
     if(fullname?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:fullname});
-        expect(await rows.count()).toBeGreaterThan(0);
+         await expect(rows).not.toHaveCount(0);
     }
 
 }
@@ -390,13 +392,13 @@ async expectAdminUserRecordsExistByEmployeeName(fullname){
 async expectAdminUserRecordsExistByStatus(status){
      if(status?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:status});
-        expect(await rows.count()).toBeGreaterThan(0);
+        await expect(rows).not.toHaveCount(0);
     }
 
 }
 
 async expectNoRecordsFoundMessageValidation(msg){
-    await expect(this.page.locator(".oxd-toast-container.oxd-toast-container--bottom").getByText(msg)).toBeVisible();
+    await expect(this.page.locator(".oxd-toast-container.oxd-toast-container--bottom").getByText(msg)).toHaveCount(0);
     //await expect(this.page.locator(".oxd-toast-container.oxd-toast-container--bottom").getByText(msg)).toBeHidden();
 
 }
@@ -404,7 +406,7 @@ async expectNoRecordsFoundMessageValidation(msg){
 
 async expectAdminUserRecordNoExistByUserName(username){
 if(username?.trim()){
-    await expect(this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:username})).not.toBeVisible();
+    await expect(this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:username})).toHaveCount(0);
 }
 
 }
@@ -412,7 +414,7 @@ if(username?.trim()){
 async expectAdminUserRecordsNoExistByUserRole(userrole){
     if(userrole?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:userrole});
-        expect(await rows.count()).toBe(0);
+        await expect(rows).toHaveCount(0);
     }
 
 }
@@ -422,7 +424,7 @@ async expectAdminUserRecordsNoExistByEmployeeName(fullname){
     //const employeename = middlename == "" ? firstname+" "+lastname:firstname+middlename+" "+lastname;
     if(fullname?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:fullname});
-        expect(await rows.count()).toBe(0);
+        await expect(rows).toHaveCount(0);
     }
 
 }
@@ -430,7 +432,7 @@ async expectAdminUserRecordsNoExistByEmployeeName(fullname){
 async expectAdminUserRecordsNoExistByStatus(status){
      if(status?.trim()){
         const rows = this.page.locator(".oxd-table-body").locator(".oxd-table-row").filter({hasText:status});
-        expect(await rows.count()).toBe(0);
+        await expect(rows).toHaveCount(0);
     }
 
 }

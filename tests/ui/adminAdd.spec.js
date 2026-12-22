@@ -7,7 +7,6 @@ import { AdminUserWorkFlow } from "../../workflow/SystemUserWorkFlow.js";
 import { getUserInfo } from "../db/employeeDb.js";
 import { EmployeeApiClient} from "../../api/EmployeeApiClient.js"
 
-test.setTimeout(100000);
 test("add_valid_systemUser", async({page, temporaryEmployee})=>{
    const employee = await temporaryEmployee();
    const employeeInfo = employee.employeeInfo;
