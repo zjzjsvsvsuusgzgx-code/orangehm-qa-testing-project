@@ -1,0 +1,122 @@
+# Workflow name shown in GitHub Actions.
+name: OrangeHRM Full Regression
+# Start this workflow manually from the Actions tab.
+on:
+  workflow_dispatch:
+    inputs:
+      workers:
+        description: 'Playwright workers (positive integer)'
+        required: true
+        type: number
+        default: 1
+      repeatEach:
+        description: 'Runs per test (positive integer)'
+        required: true
+        type: number
+        default: 1
+
+run-name: "OrangeHRM | workers=${{ inputs.workers }} | repeatEach=${{ inputs.repeatEach }}"
+
+# Allow checkout to read the repository.
+permissions:
+  contents: read
+
+jobs:
+  # Run all steps on one Ubuntu runner with a 60-minute timeout.
+  regression:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    # Match these variable names to the ones your tests read from process.env.
+    env:
+      PW_WORKERS: ${{ inputs.workers }}
+      PW_REPEAT_EACH: ${{ inputs.repeatEach }}
+      BASE_URL: http://localhost:8080
+      ADMIN_USERNAME: Admin
+      ADMIN_PASSWORD: CiAdmin123!
+
+      # Playwright connects through the port published on the runner.
+      DB_HOST: 127.0.0.1
+      DB_PORT: '3307'
+      DB_NAME: orangehrm
+      DB_USER: orangehrm
+      DB_PASSWORD: CiDatabase123!
+
+    # GitHub starts both containers on a shared network before running the steps.
+    services:
+      # OrangeHRM connects to the database using mysql as the hostname.
+      mysql:
+        image: mysql:5.7
+        # Forward runner port 3307 to MySQL port 3306.
+        ports:
+          - '3307:3306'
+        env:
+          # Generate a random root password and create a database and user for this run.
+          MYSQL_RANDOM_ROOT_PASSWORD: "yes"
+          MYSQL_DATABASE: orangehrm
+          MYSQL_USER: orangehrm
+          MYSQL_PASSWORD: CiDatabase123!
+        # Check the database every five seconds using the application account.
+        options: >-
+          --health-cmd="mysql -h127.0.0.1 -uorangehrm -pCiDatabase123! orangehrm -e 'SELECT 1'"
+          --health-interval=5s --health-retries=24
+      orangehrm:
+        image: orangehrm/orangehrm:5.9.1
+        # Map port 8080 on the runner to port 80 in the container.
+        ports:
+          - 8080:80
+
+    steps:
+      - name: Check Playwright parameters
+        shell: bash
+        run: |
+          if [[ ! "$PW_WORKERS" =~ ^[1-9][0-9]*$ || ! "$PW_REPEAT_EACH" =~ ^[1-9][0-9]*$ ]]; then
+            echo "::error::workers and repeatEach must both be positive integers."
+            exit 1
+          fi
+
+      # Check out the tests, Playwright configuration and npm lockfile.
+      - uses: actions/checkout@v6
+      # Use Node.js 24 for this job.
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+
+      # Create the database tables and the initial administrator account.
+      - name: Initialise OrangeHRM
+        # The pipe preserves line breaks in the Bash script.
+        run: |
+          # Pass one answer per prompt in the order expected by OrangeHRM 5.9.1.
+          # Line 1 accepts the licence, supplies database credentials and disables data encryption.
+          # Line 2 sets the organisation, country, language and time zone.
+          # Line 3 sets the admin details, skips registration and starts installation.
+          # Run the installer as www-data and stop it after 180 seconds.
+          # Keep each continuation backslash at the end of its line.
+          printf '%s\n' \
+            yes mysql 3306 "$DB_NAME" "$DB_USER" "$DB_PASSWORD" no \
+            'CI Test Company' australia en_US Australia Australia/Sydney \
+            CI Admin ci-admin@example.com '' "$ADMIN_USERNAME" "$ADMIN_PASSWORD" "$ADMIN_PASSWORD" no yes |
+            timeout 180s docker exec -i -u www-data -w /var/www/html \
+              "${{ job.services.orangehrm.id }}" php installer/console install:on-existing-database
+
+      - name: Seed Admin configuration
+        run: |
+          docker exec -i \
+            -e MYSQL_PWD="$DB_PASSWORD" \
+            "${{ job.services.mysql.id }}" \
+            mysql --default-character-set=utf8mb4 \
+            -u"$DB_USER" "$DB_NAME" < test_data/seed.sql
+
+      - name: Install dependencies and Playwright browsers
+        run: |
+          # Install the dependencies pinned in package-lock.json.
+          npm ci
+          # Install Chromium, Firefox, WebKit and their Linux dependencies.
+          npx playwright install --with-deps
+
+      # Run all configured projects with the selected settings and reject accidental test.only calls.
+      - name: Run all Playwright tests
+        # Reuse the administrator created by the installer in the Playwright setup.
+        env:
+          QA_ADMIN_USERNAME: ${{ env.ADMIN_USERNAME }}
+          QA_ADMIN_PASSWORD: ${{ env.ADMIN_PASSWORD }}
+        run: npx playwright test --workers="$PW_WORKERS" --repeat-each="$PW_REPEAT_EACH" --forbid-only --max-failures=0 --reporter=list
